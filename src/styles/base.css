@@ -1,0 +1,174 @@
+/* Base: reset, type, layout, the terminal window, buttons, links, focus. Component styles live in
+   their .astro files. Hover feedback answers in the motion verb « taper, puis exécuter »: a caret
+   arrives, an underline is typed, a row turns to inverse video. */
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+/* a component's display rule must not show what a script keeps hidden (the stream's pause and replay) */
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 88px; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+a, button, input, textarea, label, summary { touch-action: manipulation; }
+html { -webkit-tap-highlight-color: rgb(123 224 164 / 0.18); }
+body {
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-sans);
+  font-size: var(--t-body);
+  line-height: 1.55;
+  font-feature-settings: 'kern', 'liga';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+/* A 24 px dot grid, the terminal's character cells. It sits on a fixed layer behind the page rather
+   than on body, so contrast checkers see the plain ground color under the text. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+img, svg { display: block; max-width: 100%; }
+button, input, textarea, select { font: inherit; color: inherit; }
+::selection { background: var(--selection); color: var(--fg); }
+:where(h1, h2, h3, h4) { font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+p { text-wrap: pretty; }
+.mono, code, kbd, pre { font-family: var(--f-mono); font-feature-settings: 'calt' 0, 'liga' 0; }
+.tnum { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Layout */
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+.section { padding-block: var(--section) 0; }
+.section:last-of-type { padding-bottom: var(--section); }
+
+/* Section head: the command (decoration), then the real heading. */
+.cmd { display: flex; flex-wrap: wrap; gap: 0 0.6ch; font-family: var(--f-mono); font-size: var(--t-xs); color: var(--muted); margin-bottom: calc(var(--step) * 2); }
+.cmd__prompt b { color: var(--green); font-weight: 600; }
+.cmd__prompt i { color: var(--blue); font-style: normal; }
+.cmd__text { color: var(--fg); }
+.h2 { font-size: var(--t-xl); letter-spacing: -0.04em; line-height: 0.98; margin-left: -0.04em; }
+.intro { margin-top: calc(var(--step) * 2.5); max-width: 44rem; color: var(--text-2); font-size: var(--t-m); line-height: 1.45; }
+.muted { color: var(--muted); }
+
+/* Typed reveal of a command: clip-path steps, no layout property. */
+.js.motion [data-type] .cmd__text { clip-path: inset(0 100% 0 0); }
+.js.motion [data-type].is-typed .cmd__text { clip-path: inset(0 0 0 0); transition: clip-path 0.32s steps(var(--n, 12)); }
+.js.motion [data-type] .cmd__text::after { content: ''; display: inline-block; width: 0.55em; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: var(--green); opacity: 0; }
+.js.motion [data-type].is-typed .cmd__text::after { animation: caret 1s steps(1) 0.35s 2; }
+@keyframes caret { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+/* The terminal window */
+.win { background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-win); box-shadow: var(--shadow-win); overflow: hidden; }
+.win__bar { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 14px; background: var(--bar); border-bottom: 1px solid var(--border); font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.win__dots { display: flex; gap: 7px; flex: none; }
+.win__dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--border-strong); }
+.win__title { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.win__meta { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.win__body { padding: clamp(16px, 2vw, 24px); }
+
+/* Links */
+a { color: inherit; }
+.link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--blue);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-thickness var(--d-fast) var(--e-out), color var(--d-fast) var(--e-out);
+}
+.link:hover { text-decoration-thickness: 2px; color: var(--blue); }
+.ext::after { content: ''; display: inline-block; width: 0.62em; height: 0.62em; margin-left: 0.28em; background: currentColor; -webkit-mask: var(--i-ext) center / contain no-repeat; mask: var(--i-ext) center / contain no-repeat; transition: transform var(--d-fast) var(--e-out); }
+:root { --i-ext: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 8 8 2M3.5 2H8v4.5' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E"); }
+.ext:hover::after { transform: translate(2px, -2px); }
+/* links that lead somewhere on the site or the blog: the arrow steps forward (or back) */
+.go::after { content: '→'; content: '→' / ''; display: inline-block; margin-left: 0.35em; transition: transform var(--d-fast) var(--e-out); }
+.go:hover::after { transform: translateX(3px); }
+.go--back::after { content: none; }
+.go--back::before { content: '←'; content: '←' / ''; display: inline-block; margin-right: 0.35em; transition: transform var(--d-fast) var(--e-out); }
+.go--back:hover::before { transform: translateX(-3px); }
+/* standalone links in lists: a 24 px tap target at least */
+.tap { display: inline-block; padding-block: 4px; }
+
+/* Buttons: the key cap slides one step, the fill floods from the left. */
+.btn {
+  --fill: var(--raised);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 48px;
+  padding: 12px 16px 12px 18px;
+  border-radius: var(--r-btn);
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(90deg, var(--fill) 0 50%, var(--panel) 50% 100%) 100% 0 / 201% 100% no-repeat;
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-position var(--d-ui) var(--e-out), color var(--d-ui) var(--e-out), border-color var(--d-ui) var(--e-out);
+}
+.btn:hover { background-position: 0 0; border-color: var(--muted); }
+.btn:active { transform: translateY(1px); }
+.btn kbd { display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 6px; border-radius: 5px; background: var(--raised); color: var(--muted); font-size: 12px; transition: transform var(--d-ui) var(--e-out); }
+.btn:hover kbd { transform: translateX(3px); }
+@media (hover: none) { .btn kbd.key-hint { display: none; } }
+.btn--primary { --fill: #a6efc4; background-color: var(--green); background-image: linear-gradient(90deg, var(--fill) 0 50%, var(--green) 50% 100%); border-color: var(--green); color: var(--green-ink); }
+.btn--primary kbd { background: rgb(7 19 12 / 0.14); color: var(--green-ink); }
+.btn--primary:hover { border-color: var(--fill); }
+.btn[disabled], .btn[aria-disabled='true'] { opacity: 0.55; cursor: progress; transform: none; }
+
+/* Focus: one ring, everywhere, in the prompt green. */
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+.skip-link { position: fixed; left: 12px; top: 12px; z-index: calc(var(--z-dialog) + 1); padding: 10px 14px; background: var(--green); color: var(--green-ink); font-weight: 600; border-radius: var(--r-btn); transform: translateY(-160%); transition: transform var(--d-fast) var(--e-out); }
+.skip-link:focus-visible { transform: none; }
+main:focus { outline: none; }
+
+/* Status flags, as a terminal prints them */
+.flag { font-family: var(--f-mono); font-size: 12.5px; white-space: nowrap; }
+.flag--pro { color: var(--blue); }
+.flag--public { color: var(--green); }
+.flag--prive { color: var(--yellow); }
+.flag--prevu { color: var(--muted); }
+
+/* Reveals (engine/reveal.ts adds .is-in): staged only when JS and motion are on. */
+.js.motion [data-split] { clip-path: inset(0 0 100% 0); transform: translateY(0.35em); transition: clip-path 0.7s var(--e-out), transform 0.7s var(--e-out); }
+.js.motion [data-split].is-in { clip-path: inset(-0.2em -0.2em -0.25em -0.2em); transform: none; }
+.js.motion [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 0.6s var(--e-out), transform 0.6s var(--e-out); }
+.js.motion [data-reveal='fade'] { transform: none; }
+.js.motion [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* Sections below the first screen skip layout and paint until they come near (TBT on phones). */
+.section { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+
+/* Page curtain: the terminal clears, then the next command is typed (motion/setup.ts). */
+#curtain { position: fixed; inset: 0; z-index: var(--z-curtain); pointer-events: none; visibility: hidden; opacity: 0; background: var(--bg); display: grid; place-items: center; }
+#curtain .curtain__line { font-family: var(--f-mono); font-size: var(--t-s); color: var(--muted); }
+#curtain .curtain__line b { color: var(--green); font-weight: 600; }
+#curtain .curtain__line span { color: var(--fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  body { background: #fff; color: #000; }
+  .site-header, .site-footer, #curtain, .stream, .no-print, dialog { display: none !important; }
+  .win { box-shadow: none; border-color: #999; background: #fff; }
+  .win__bar { display: none; }
+  .js.motion [data-reveal], .js.motion [data-split] { opacity: 1 !important; clip-path: none !important; transform: none !important; }
+  .section { content-visibility: visible; }
+  a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.8em; }
+  * { color: #000 !important; }
+}

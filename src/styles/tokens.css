@@ -1,0 +1,85 @@
+/* Design tokens: « Le flux » (DESIGN.md). Dark only, AA checked (contrast ratios on --bg in comments).
+   ANSI colours each carry one role and only that one. */
+
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: optional;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: optional;
+}
+/* optional + the preload in Base.astro: the font is used if it is there for the first paint (Chrome waits up
+   to 100 ms for a preloaded font), otherwise the fallback stays for the visit. Never a swap, so words never
+   jump lines while the page is read (CLS 0). Metric-matched fallbacks keep that fallback close. size-adjust is the measured width
+   ratio of the web font to the local one on the same text: Geist 1.017 × Arial, JetBrains Mono 1.091 × Consolas. */
+@font-face { font-family: 'Geist Fallback'; src: local('Arial'); size-adjust: 101.7%; ascent-override: 92%; descent-override: 22%; line-gap-override: 0%; }
+@font-face { font-family: 'Mono Fallback'; src: local('Consolas'), local('Courier New'); size-adjust: 109.1%; ascent-override: 96%; descent-override: 26%; line-gap-override: 0%; }
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces: page, window body, window bar, chips and keys */
+  --bg: #0b0d11;
+  --panel: #12151b;
+  --bar: #171b22;
+  --raised: #1c212a;
+  /* text */
+  --fg: #e7e9ee;      /* 16.0:1 on --bg, 13.3:1 on --raised */
+  --text-2: #b4bbc8;  /* 10.0:1 */
+  --muted: #8c95a5;   /* 6.4:1 on --bg, 5.4:1 on --raised */
+  --faint: #6b7485;   /* 4.1:1: decoration only, never text */
+  /* ANSI roles */
+  --green: #7be0a4;   /* prompt, success, primary action. 12.1:1 */
+  --green-ink: #07130c;
+  --blue: #8ab4ff;    /* paths, links, work done at a company. 9.3:1 */
+  --yellow: #e5c07b;  /* private. 11.3:1 */
+  --magenta: #e8a0d0; /* the repair of a cut stream. 9.6:1 */
+  --red: #ff8a8a;     /* errors, the cut. 8.6:1 */
+  /* lines */
+  --border: #252b36;
+  --border-strong: #343c4b;
+  --input-border: #667084; /* 3.9:1 on --bg: non-text contrast for fields */
+
+  --selection: rgb(123 224 164 / 0.3);
+  --shadow-win: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 2px 6px rgb(0 0 0 / 0.35), 0 28px 56px -18px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(0 0 0 / 0.5);
+
+  --f-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', 'Mono Fallback', ui-monospace, Consolas, monospace;
+
+  /* Fluid type scale (375 px to 1440 px). The hero title is bounded by the height too, so the
+     first screen fits on 1366×768 and 1440×780. */
+  --t-hero: clamp(3.1rem, min(7.2vw, 12.4svh), 8.25rem);
+  --t-xl: clamp(2.25rem, 1.25rem + 3.6vw, 4.75rem);
+  --t-l: clamp(1.5rem, 1.15rem + 1.3vw, 2.25rem);
+  --t-m: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+  --t-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --t-s: 0.9375rem;
+  --t-xs: 0.8125rem;
+
+  /* Layout: 12 columns, one gutter, one vertical step. */
+  --max: 1360px;
+  --gutter: clamp(1rem, 0.4rem + 2vw, 2.25rem);
+  --step: 8px;
+  --section: clamp(5.5rem, 3rem + 8vw, 10rem);
+
+  --r-win: 12px;
+  --r-btn: 8px;
+  --r-chip: 6px;
+
+  /* Motion: entries decelerate on a custom curve; the curtain alone eases in and out. */
+  --e-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --e-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --d-fast: 160ms;
+  --d-ui: 240ms;
+
+  --z-header: 50;
+  --z-curtain: 90;
+  --z-dialog: 100;
+}
